@@ -791,6 +791,14 @@ export function BookingFlow() {
                           : "glass-subcard"
                       }`}
                     >
+                      <input
+                        type="radio"
+                        name="guaranteeType"
+                        value={g}
+                        checked={guaranteeType === g}
+                        onChange={() => setGuaranteeType(g)}
+                        className="h-4 w-4 shrink-0 accent-[#C83700]"
+                      />
                       <span className="text-sm font-medium text-[#111827]">
                         {guaranteeTypeLabel(g)}
                       </span>
