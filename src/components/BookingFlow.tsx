@@ -12,6 +12,7 @@ import {
   isLikelySidoarjoAddress,
   isValidIndonesianPhone,
   transitPointLabel,
+  type GuaranteeOption,
   type TransitMode,
 } from "@/lib/format";
 import {
@@ -99,9 +100,7 @@ export function BookingFlow() {
   const [endInput, setEndInput] = useState(defaults.endStr);
   const [transitPoint, setTransitPoint] =
     useState<TransitMode>("DELIVERY_SIDOARJO");
-  const [guaranteeType, setGuaranteeType] = useState<"EKTP" | "SIM" | "PASPOR">(
-    "EKTP"
-  );
+  const [guaranteeType, setGuaranteeType] = useState<GuaranteeOption>("EKTP");
 
   // Step 1: Customer Info
   const [customerName, setCustomerName] = useState("");
@@ -782,7 +781,7 @@ export function BookingFlow() {
                   Jaminan Identitas Asli
                 </legend>
                 <div className="mt-2.5 space-y-2.5">
-                  {(["EKTP", "SIM", "PASPOR"] as const).map((g) => (
+                  {(["EKTP", "SIM", "PASPOR", "KK"] as const).map((g) => (
                     <label
                       key={g}
                       className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 ${
@@ -1732,7 +1731,8 @@ export function BookingFlow() {
             <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-[#111827]">
               <li>
                 <strong>Jaminan Wajib:</strong> Wajib menitipkan fisik e-KTP /
-                SIM / Paspor asli atas nama pemesan selama masa peminjaman.
+                SIM / Paspor / Kartu Keluarga (KK) asli atas nama pemesan
+                selama masa peminjaman.
               </li>
               <li>
                 <strong>Higienitas Khusus:</strong> Sleeping bag{" "}

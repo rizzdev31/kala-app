@@ -137,10 +137,13 @@ export function getBasecampReturnInfo(): {
   };
 }
 
-export function guaranteeTypeLabel(type: "EKTP" | "SIM" | "PASPOR"): string {
+export type GuaranteeOption = "EKTP" | "SIM" | "PASPOR" | "KK";
+
+export function guaranteeTypeLabel(type: GuaranteeOption): string {
   if (type === "EKTP") return "e-KTP Asli";
   if (type === "SIM") return "SIM Asli";
-  return "Paspor Asli";
+  if (type === "PASPOR") return "Paspor Asli";
+  return "Kartu Keluarga (KK) Asli";
 }
 
 export interface WhatsAppOrderPayload {

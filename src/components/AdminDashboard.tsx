@@ -9,6 +9,7 @@ import {
   guaranteeTypeLabel,
   normalizePhoneForWhatsApp,
   transitPointLabel,
+  type GuaranteeOption,
   type TransitMode,
 } from "@/lib/format";
 import { SiteHeader } from "./SiteHeader";
@@ -32,7 +33,7 @@ interface OrderRecord {
   customerAddress: string;
   destination: string;
   transitPoint: TransitMode;
-  guaranteeType: "EKTP" | "SIM" | "PASPOR";
+  guaranteeType: GuaranteeOption;
   startDate: string;
   endDate: string;
   durationDays: number;

@@ -106,6 +106,7 @@ enum GuaranteeType {
   EKTP
   SIM
   PASPOR
+  KK
 }
 
 enum PaymentChoice {
