@@ -1,0 +1,162 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model PhysicalAsset {
+  id          String            @id @default(uuid())
+  assetCode   String            @unique
+  name        String
+  category    AssetCategory
+  condition   AssetCondition    @default(READY)
+  allocations OrderAllocation[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([category, condition])
+}
+
+enum AssetCategory {
+  CARRIER_EIGER
+  CARRIER_CONSINA
+  SLEEPING_BAG
+  MATRAS
+  KURSI_LIPAT
+}
+
+enum AssetCondition {
+  READY
+  MAINTENANCE
+  DAMAGED
+}
+
+model Product {
+  id          String              @id @default(uuid())
+  slug        String              @unique
+  name        String
+  type        ProductType
+  pricePerDay Decimal             @db.Decimal(10, 2)
+  description String?             @db.Text
+  isActive    Boolean             @default(true)
+  bundleRules ProductBundleRule[]
+  orderLines  OrderLine[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+enum ProductType {
+  BUNDLE
+  SINGLE
+}
+
+model ProductBundleRule {
+  id        String        @id @default(uuid())
+  productId String
+  product   Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category  AssetCategory
+  quantity  Int           @default(1)
+
+  @@index([productId])
+}
+
+model Order {
+  id              String            @id
+  customerName    String
+  customerPhone   String
+  customerAddress String            @db.Text
+  destination     String
+  transitPoint    TransitPoint      @default(DELIVERY_SIDOARJO)
+  guaranteeType   GuaranteeType     @default(EKTP)
+
+  startDate       DateTime
+  endDate         DateTime
+  durationDays    Int               @default(1)
+
+  totalAmount     Decimal           @db.Decimal(10, 2)
+  paymentChoice   PaymentChoice     @default(DP_50)
+  amountToPay     Decimal           @db.Decimal(10, 2)
+  amountSettled   Decimal           @default(0.00) @db.Decimal(10, 2)
+
+  paymentProofUrl String?
+  paymentStatus   PaymentStatus     @default(WAITING_VERIFICATION)
+  orderStatus     OrderStatus       @default(PENDING)
+
+  notes           String?           @db.Text
+  termsAccepted   Boolean           @default(false)
+
+  orderLines      OrderLine[]
+  allocations     OrderAllocation[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([startDate, endDate])
+  @@index([orderStatus])
+}
+
+enum TransitPoint {
+  DELIVERY_SIDOARJO
+  PICKUP_BASECAMP
+}
+
+enum GuaranteeType {
+  EKTP
+  SIM
+  PASPOR
+}
+
+enum PaymentChoice {
+  DP_50
+  FULL_100
+}
+
+enum PaymentStatus {
+  UNPAID
+  WAITING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model OrderLine {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Int      @default(1)
+  pricePerDay Decimal  @db.Decimal(10, 2)
+  subtotal    Decimal  @db.Decimal(10, 2)
+
+  @@index([orderId])
+}
+
+model OrderAllocation {
+  id              String        @id @default(uuid())
+  orderId         String
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  physicalAssetId String
+  physicalAsset   PhysicalAsset @relation(fields: [physicalAssetId], references: [id])
+
+  @@index([orderId])
+  @@index([physicalAssetId])
+}
+
+model AdminUser {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+}
